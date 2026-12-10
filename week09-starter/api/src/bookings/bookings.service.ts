@@ -20,11 +20,9 @@ export class BookingsService {
     });
   }
 
-  async findOne(id: number, _user: AuthUser): Promise<Booking> {
-    const booking = await this.prisma.booking.findUnique({ where: { id } });
-    if (!booking) throw new NotFoundException(`Booking ${id} not found`);
-    return booking;
-  }
+  findOne(id: number, user: AuthUser): Promise<Booking> {
+  return this.findOwned(id, user); // 404 if missing, 403 if not yours
+}
 
   // Two writes that must succeed or fail together, so they run in one transaction.
   create(
